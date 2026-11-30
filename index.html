@@ -1,46 +1,582 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beyond the Road Toll: Who Really Gets Hurt on Australian Roads</title>
+  <meta name="description"
+    content="An interactive data story about people hospitalised after road crashes in Australia, 2011 to 2021.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Source+Sans+3:wght@400;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <!-- D3 v7, the only chart library used -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
+
 <body>
-  <header class="intro">
-    <p class="eyebrow">COS30045 Data Visualisation · Team Libertea</p>
-    <h1>Beyond the road toll: who really gets hurt on Australian roads</h1>
-    <p class="lead">For every road death, dozens more people end up in hospital. Data: BITRE, hospitalised injuries from road crashes, 2011–2021.</p>
+  <!-- a11y: keyboard users can jump straight to the story -->
+  <a class="skip-link" href="#scene-1">Skip to the story</a>
+
+  <!-- Decorative moving background: hidden from screen readers, paused by the footer button or reduced-motion setting -->
+  <div class="waves" aria-hidden="true">
+    <svg class="wave wave-1" viewBox="0 0 2880 320" preserveAspectRatio="none">
+      <path
+        d="M0,160 C240,96 480,96 720,160 C960,224 1200,224 1440,160 C1680,96 1920,96 2160,160 C2400,224 2640,224 2880,160 L2880,320 L0,320 Z" />
+    </svg>
+    <svg class="wave wave-2" viewBox="0 0 2880 320" preserveAspectRatio="none">
+      <path
+        d="M0,180 C360,120 720,120 1080,180 C1260,210 1350,210 1440,180 C1800,120 2160,120 2520,180 C2700,210 2790,210 2880,180 L2880,320 L0,320 Z" />
+    </svg>
+    <svg class="wave wave-3" viewBox="0 0 2880 320" preserveAspectRatio="none">
+      <path
+        d="M0,200 C180,170 540,150 720,190 C900,230 1260,230 1440,200 C1620,170 1980,150 2160,190 C2340,230 2700,230 2880,200 L2880,320 L0,320 Z" />
+    </svg>
+  </div>
+
+  <!-- Shared SVG pattern: diagonal hatching for "unknown" and comparison groups (a11y: not colour alone) -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="hatch" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#ECE9EF" />
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#6E6873" stroke-width="3" />
+      </pattern>
+    </defs>
+  </svg>
+
+  <nav class="site-nav" aria-label="Story scenes">
+    <a class="brand" href="#top">Beyond the road toll</a>
+    <ol>
+      <li><a href="#scene-1"><span>1</span> The hook</a></li>
+      <li><a href="#scene-2"><span>2</span> Grey wave</a></li>
+      <li><a href="#scene-3"><span>3</span> Cyclists</a></li>
+      <li><a href="#scene-4"><span>4</span> Worst hurt</a></li>
+      <li><a href="#scene-5"><span>5</span> Two Australias</a></li>
+      <li><a href="#about"><span>i</span> Data</a></li>
+    </ol>
+    <div class="progress" aria-hidden="true"><span></span></div>
+  </nav>
+
+  <header class="hero" id="top" data-nav-section>
+    <p class="eyebrow">An interactive data story · Australia, 2011–2021</p>
+    <h1>Beyond the road toll</h1>
+    <p class="hero-sub">Who really gets hurt on Australian roads</p>
+    <p class="hero-deck">Every year the news reports the road toll: how many people died. Far fewer stories are told
+      about the people who survive a crash but end up in hospital. There are many more of them, and they are changing.
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">39,505</span><span class="stat-label">people hospitalised after a road
+          crash in 2021</span></div>
+      <div class="stat"><span class="stat-num">1,123</span><span class="stat-label">people killed on Australian roads in
+          2021</span></div>
+      <div class="stat stat-accent"><span class="stat-num">≈35</span><span class="stat-label">people in hospital for
+          every road death</span></div>
+    </div>
+    <a class="scroll-cue" href="#cast">Start the story <span aria-hidden="true">↓</span></a>
   </header>
 
   <main>
-    <section class="scene" aria-labelledby="scene1-title">
-      <p class="scene-number">Scene 1 · The hook</p>
-      <h2 id="scene1-title">Road crash hospitalisations are flat, far above the 30% target</h2>
-      <p>39,505 people were hospitalised in 2021, 0.9% above the 2018–20 average.</p>
-      <figure class="chart" id="chart-hook"></figure>
+    <!-- Who the story is about: values filled from road_user_by_year.csv -->
+    <section class="cast" id="cast" aria-labelledby="cast-title">
+      <h2 id="cast-title">Meet the people in this story</h2>
+      <p class="section-lead">Hospitalised in 2021, by how they were travelling. Each group comes back later in the
+        story.</p>
+      <ul class="cast-grid">
+        <li class="cast-card"><span class="cast-icon" aria-hidden="true">🚗</span><strong
+            data-ru-2021="Car occupant">–</strong><span>car drivers and passengers</span></li>
+        <li class="cast-card"><span class="cast-icon" aria-hidden="true">🏍️</span><strong
+            data-ru-2021="Motorcyclist">–</strong><span>motorcyclists</span></li>
+        <li class="cast-card cast-focus"><span class="cast-icon" aria-hidden="true">🚲</span><strong
+            data-ru-2021="Pedal cyclist">–</strong><span>cyclists</span></li>
+        <li class="cast-card"><span class="cast-icon" aria-hidden="true">🚶</span><strong
+            data-ru-2021="Pedestrian">–</strong><span>pedestrians</span></li>
+        <li class="cast-card"><span class="cast-icon" aria-hidden="true">🚌</span><strong
+            data-ru-2021="Other">–</strong><span>other road users (trucks, buses, vans)</span></li>
+      </ul>
+      <div class="how-to">
+        <p><span aria-hidden="true">↕</span> <strong>Scroll</strong> and each chart changes with the text.</p>
+        <p><span aria-hidden="true">☝</span> <strong>Hover or press Tab</strong> on a mark to see its exact number.</p>
+        <p><span aria-hidden="true">⇄</span> <strong>Click a road user</strong> in Scenes 2–4 and it stays highlighted
+          across charts.</p>
+      </div>
     </section>
 
-    <section class="scene" aria-labelledby="scene3-title">
-      <p class="scene-number">Scene 3 · The surprise</p>
-      <h2 id="scene3-title">Nearly half of cyclist injuries involve no collision at all</h2>
-      <p>At least 1 in 5 involve a car or van. About 23% are “other or unspecified”, so the car share is a minimum.</p>
-      <figure class="chart" id="chart-cyclists"></figure>
+    <!-- ===== Scene 1 ===== -->
+    <section class="scene" id="scene-1" data-nav-section aria-labelledby="s1-title">
+      <header class="scene-head">
+        <p class="kicker"><span class="scene-no">01</span> The hook</p>
+        <h2 id="s1-title">The road toll is only the tip of the problem</h2>
+        <p class="scene-lead">Deaths make the headlines, but hospital stays are where most of the harm from road crashes
+          shows up. And that number is not going down.</p>
+      </header>
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="hook" data-state='{"show":1}'>
+            <p class="step-num">1 of 3</p>
+            <p>In 2011, <strong>34,033</strong> people were admitted to hospital after a road crash. By 2021 it was
+              <strong>39,505</strong>, a rise of about <strong>16%</strong>.
+            </p>
+          </div>
+          <div class="step" data-chart="hook" data-state='{"show":2}'>
+            <p class="step-num">2 of 3</p>
+            <p>Australia's National Road Safety Strategy aims to cut serious injuries by <strong>at least 30%</strong>
+              by 2030, compared with the 2018–20 average of <strong>39,141</strong>.</p>
+            <p>That means getting below <strong>27,399</strong> a year. In 2021 we were still about <strong>12,100
+                people</strong> above that line.</p>
+          </div>
+          <div class="step" data-chart="hook" data-state='{"show":3}'>
+            <p class="step-num">3 of 3</p>
+            <p><strong>Read the line with care.</strong> From 2012 Victoria, and from 2017 NSW, stopped counting people
+              treated only in emergency departments. Those changes <em>lower</em> the later counts, so the real rise is
+              probably larger.</p>
+            <p>The 2020 dip lines up with COVID-19 lockdowns. By 2021, numbers were back up.</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig1-title">
+          <figcaption>
+            <h3 id="fig1-title">People hospitalised after a road crash, Australia, 2011–2021</h3>
+            <ul class="legend" id="legend-hook"></ul>
+          </figcaption>
+          <div class="chart-area" id="chart-hook"></div>
+          <p class="fig-note">Source: BITRE (2023b), traffic crashes only, processed in KNIME. The y axis starts at
+            zero.</p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="table-hook" class="table-wrap"></div>
+      </details>
+      <aside class="takeaway">
+        <p class="takeaway-label">So what?</p>
+        <p>Ten years of road safety work have not reduced the number of people hospitalised. To see why, we need to look
+          at <em>who</em> is being hurt.</p>
+      </aside>
     </section>
 
-    <section class="scene" aria-labelledby="scene3b-title">
-      <p class="scene-number">Scene 3 · The twist</p>
-      <h2 id="scene3b-title">In 2020, cyclists were the only group with more injuries</h2>
-      <p>Hover or tab to a bar for the counts behind each change.</p>
-      <figure class="chart" id="chart-change"></figure>
+    <!-- ===== Scene 2 ===== -->
+    <section class="scene" id="scene-2" data-nav-section aria-labelledby="s2-title">
+      <header class="scene-head">
+        <p class="kicker"><span class="scene-no">02</span> The grey wave</p>
+        <h2 id="s2-title">Older riders are filling the hospital beds</h2>
+        <p class="scene-lead">Across all road users, hospitalisations grew 16% in ten years. For older cyclists and
+          motorcyclists, they tripled.</p>
+      </header>
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="wave"
+            data-state='{"roadUser":"Pedal cyclist","measure":"index","focusOld":false}'>
+            <p class="step-num">1 of 5</p>
+            <p>Each line is one age group of <strong>cyclists</strong>. We set every group to <strong>100</strong> in
+              2011, so the lines show growth: 200 means twice as many people.</p>
+          </div>
+          <div class="step" data-chart="wave"
+            data-state='{"roadUser":"Pedal cyclist","measure":"index","focusOld":true}'>
+            <p class="step-num">2 of 5</p>
+            <p>Cyclists aged <strong>65–74</strong> went from <strong>240</strong> to <strong>749</strong> (×3.1).
+              Cyclists aged <strong>75+</strong> went from <strong>87</strong> to <strong>285</strong> (×3.3).</p>
+            <p>The next-fastest group, ages 40–64, grew ×1.7.</p>
+          </div>
+          <div class="step" data-chart="wave"
+            data-state='{"roadUser":"Motorcyclist","measure":"index","focusOld":true}'>
+            <p class="step-num">3 of 5</p>
+            <p>It's the same for <strong>motorcyclists</strong>. Riders aged 65–74 grew ×2.5 and riders 75+ grew ×2.7,
+              while young riders (17–25) stayed flat.</p>
+          </div>
+          <div class="step" data-chart="wave" data-state='{"roadUser":"Pedestrian","measure":"index","focusOld":true}'>
+            <p class="step-num">4 of 5</p>
+            <p>Not every group follows the wave. <strong>Pedestrians</strong> aged 75+ <em>fell</em> (355 → 278), and
+              those aged 65–74 barely moved (+3%). The rise is about riding, not just about age.</p>
+          </div>
+          <div class="step" data-chart="wave"
+            data-state='{"roadUser":"Pedal cyclist","measure":"count","focusOld":false}'>
+            <p class="step-num">5 of 5</p>
+            <p>Switch to <strong>Number of people</strong> and the older groups are still small next to middle-aged
+              cyclists. The growth is fast, but it starts from a low base.</p>
+            <p class="caveat">There are also more older Australians than in 2011. A <strong>rate per 100,000
+                people</strong> (ABS population) will show how much of this is real extra risk. That is the next step
+              for this chart.</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig2-title">
+          <figcaption>
+            <h3 id="fig2-title">People hospitalised by age group, 2011–2021</h3>
+            <div class="controls" role="group" aria-label="Choose a road user">
+              <button type="button" data-road-user="Pedal cyclist">Cyclists</button>
+              <button type="button" data-road-user="Motorcyclist">Motorcyclists</button>
+              <button type="button" data-road-user="Car occupant">Car occupants</button>
+              <button type="button" data-road-user="Pedestrian">Pedestrians</button>
+            </div>
+            <div class="controls controls-measure" role="group" aria-label="Choose a measure">
+              <button type="button" data-wave-measure="index">Growth since 2011</button>
+              <button type="button" data-wave-measure="count">Number of people</button>
+              <button type="button" disabled title="Needs ABS population data, coming in the next version">Rate per
+                100,000 (coming soon)</button>
+            </div>
+            <ul class="legend" id="legend-wave"></ul>
+          </figcaption>
+          <div class="chart-area" id="chart-wave"></div>
+          <p class="fig-note">Source: BITRE (2023b), processed in KNIME (index: 2011 = 100). Cases with a missing age
+            are excluded. <span class="highlight-chip"></span></p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table (two oldest groups)</summary>
+        <p class="table-caption" id="table-wave-caption"></p>
+        <div id="table-wave" class="table-wrap"></div>
+      </details>
+      <aside class="takeaway">
+        <p class="takeaway-label">So what?</p>
+        <p>Road safety campaigns often target young drivers. The fastest growth in hospital cases is among people over
+          65 on two wheels.</p>
+      </aside>
+    </section>
+
+    <!-- ===== Scene 3 ===== -->
+    <section class="scene" id="scene-3" data-nav-section aria-labelledby="s3-title">
+      <header class="scene-head">
+        <p class="kicker"><span class="scene-no">03</span> The surprise</p>
+        <h2 id="s3-title">Most cyclists aren't hit by a car</h2>
+        <p class="scene-lead">We picture a cyclist hit by a car. The hospital records tell a different story.</p>
+      </header>
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="cyclists" data-state='{"focus":"Non-collision"}'>
+            <p class="step-num">1 of 4</p>
+            <p>Across 2011–2021, <strong>44%</strong> of hospitalised cyclists were hurt with <strong>no collision at
+                all</strong>: they fell, lost control or came off the bike.</p>
+          </div>
+          <div class="step" data-chart="cyclists" data-state='{"focus":"Car or van"}'>
+            <p class="step-num">2 of 4</p>
+            <p>Crashes with a <strong>car, pick-up or van</strong> were only about <strong>1 in 5</strong> (21%).</p>
+          </div>
+          <div class="step" data-chart="cyclists" data-state='{"focus":"Other or unspecified"}'>
+            <p class="step-num">3 of 4</p>
+            <p>Another <strong>22%</strong> were recorded as "other or unspecified". Some of these may involve cars, so
+              read 21% as a <em>minimum</em>.</p>
+          </div>
+          <div class="step" data-chart="cyclists" data-state='{"focus":null}'>
+            <p class="step-num">4 of 4</p>
+            <p>The pattern barely moves from year to year. Solo crashes are the biggest cause of cyclist injuries, every
+              year.</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig3-title">
+          <figcaption>
+            <h3 id="fig3-title">What hospitalised cyclists collided with, share of cases per year</h3>
+            <ul class="legend" id="legend-cyclists"></ul>
+          </figcaption>
+          <div class="chart-area" id="chart-cyclists"></div>
+          <p class="fig-note">Source: BITRE (2023b), pedal cyclists, counterparty grouped in KNIME. Each bar adds to
+            100%.</p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="table-cyclists" class="table-wrap"></div>
+      </details>
+
+      <div class="scene-bridge">
+        <p>Then 2020 happened.</p>
+      </div>
+
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="change" data-state='{"roadUser":"Pedal cyclist"}'>
+            <p class="step-num">1 of 3</p>
+            <p>In the first COVID-19 year, every other road user group had <em>fewer</em> hospital cases. Car occupants
+              fell 10%, pedestrians 22%.</p>
+            <p><strong>Cyclists rose 14%</strong>, from 7,302 to 8,332.</p>
+          </div>
+          <div class="step" data-chart="change" data-state='{"roadUser":"Pedal cyclist"}'>
+            <p class="step-num">2 of 3</p>
+            <p>The extra cases were mostly <strong>no-collision crashes</strong>, up 25% (3,070 → 3,853). That's 783 of
+              the 1,030 extra cyclists, or about three in four.</p>
+            <p>Car-related cyclist cases barely changed (+0.9%).</p>
+          </div>
+          <div class="step" data-chart="change" data-state='{}'>
+            <p class="step-num">3 of 3</p>
+            <p><strong>Your turn:</strong> click or press Enter on any bar to highlight that road user. The highlight
+              follows you into Scenes 2 and 4.</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig3b-title">
+          <figcaption>
+            <h3 id="fig3b-title">Change in people hospitalised, 2019 to 2020</h3>
+            <ul class="legend" id="legend-change"></ul>
+          </figcaption>
+          <div class="chart-area chart-area-short" id="chart-change"></div>
+          <p class="fig-note">Source: BITRE (2023b), processed in KNIME. Bars start at zero. <span
+              class="highlight-chip"></span></p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="table-change" class="table-wrap"></div>
+      </details>
+      <aside class="takeaway">
+        <p class="takeaway-label">So what?</p>
+        <p>Separating bikes from cars matters, but so do safer paths, surfaces and bike skills. Most cyclist injuries
+          happen with nobody else involved.</p>
+      </aside>
+    </section>
+
+    <!-- ===== Scene 4 ===== -->
+    <section class="scene" id="scene-4" data-nav-section aria-labelledby="s4-title">
+      <header class="scene-head">
+        <p class="kicker"><span class="scene-no">04</span> Few but the worst hurt</p>
+        <h2 id="s4-title">Pedestrians are few, and the most badly hurt</h2>
+        <p class="scene-lead">Counting cases shows how many people are hurt. Bed days and deaths in hospital show how
+          badly.</p>
+      </header>
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="severity" data-state='{"roadUser":"Car occupant","measure":"bed"}'>
+            <p class="step-num">1 of 4</p>
+            <p>Left to right is <strong>volume</strong>. Car drivers are a third of all cases (32.8%), so they sit far
+              to the right.</p>
+            <p>Bottom to top is <strong>severity</strong>: how many days the average patient stays in hospital.</p>
+          </div>
+          <div class="step" data-chart="severity" data-state='{"roadUser":"Pedestrian","measure":"bed"}'>
+            <p class="step-num">2 of 4</p>
+            <p><strong>Pedestrians</strong> are only <strong>7.3%</strong> of cases but stay <strong>8.8 days</strong>
+              on average. That is <strong>3× longer</strong> than cyclists (2.9 days).</p>
+          </div>
+          <div class="step" data-chart="severity" data-state='{"roadUser":"Pedestrian","measure":"died"}'>
+            <p class="step-num">3 of 4</p>
+            <p>Now the same points by <strong>deaths in hospital</strong>. <strong>22 in every 1,000</strong>
+              pedestrians admitted died, about <strong>11×</strong> the rate for cyclists (1.9).</p>
+          </div>
+          <div class="step" data-chart="severity" data-state='{}'>
+            <p class="step-num">4 of 4</p>
+            <p class="caveat">This chart uses <strong>2011–2019</strong> only, because deaths in hospital are incomplete
+              for 2020–2021. Bed days changed with a coding rule in July 2015. If we check 2016–2019 alone, pedestrians
+              still rank worst (10.7 days, 21.1 deaths per 1,000).</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig4-title">
+          <figcaption>
+            <h3 id="fig4-title">Volume against severity, by road user, 2011–2019</h3>
+            <div class="controls controls-measure" role="group" aria-label="Choose a severity measure">
+              <button type="button" data-severity-measure="bed">Days in hospital</button>
+              <button type="button" data-severity-measure="died">Deaths in hospital</button>
+            </div>
+            <ul class="legend" id="legend-severity"></ul>
+          </figcaption>
+          <div class="chart-area" id="chart-severity"></div>
+          <p class="fig-note">Source: BITRE (2023b), processed in KNIME. Both axes start at zero. <span
+              class="highlight-chip"></span></p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="table-severity" class="table-wrap"></div>
+      </details>
+      <aside class="takeaway">
+        <p class="takeaway-label">So what?</p>
+        <p>Ranking road users by case numbers hides the people with the worst outcomes. A pedestrian hit by a vehicle
+          has no protection at all.</p>
+      </aside>
+    </section>
+
+    <!-- ===== Scene 5 ===== -->
+    <section class="scene" id="scene-5" data-nav-section aria-labelledby="s5-title">
+      <header class="scene-head">
+        <p class="kicker"><span class="scene-no">05</span> Two Australias</p>
+        <h2 id="s5-title">Where you live changes how you get hurt</h2>
+        <p class="scene-lead">A crash in the city and a crash in the outback are not the same crash.</p>
+      </header>
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="remote" data-state='{"focus":"Hit another car or van"}'>
+            <p class="step-num">1 of 4</p>
+            <p>For car drivers and passengers who live in <strong>major cities</strong>, most injuries
+              (<strong>63%</strong>) come from hitting <strong>another car or van</strong>.</p>
+          </div>
+          <div class="step" data-chart="remote" data-state='{"focus":"No collision (rollover, run-off)"}'>
+            <p class="step-num">2 of 4</p>
+            <p>For people living in <strong>remote</strong> Australia, it flips: <strong>58.5%</strong> are hurt with
+              <strong>no collision</strong>, from rollovers or running off the road. In cities, that's only 9%.
+            </p>
+          </div>
+          <div class="step" data-chart="remote" data-state='{"focus":"Hit a fixed object"}'>
+            <p class="step-num">3 of 4</p>
+            <p>Regional areas sit in between, with the highest share hitting a <strong>fixed object</strong> such as a
+              tree or pole (27%).</p>
+          </div>
+          <div class="step" data-chart="remote" data-state='{"focus":null}'>
+            <p class="step-num">4 of 4</p>
+            <p class="caveat">Remoteness here is where the patient <strong>lives</strong>, not where the crash happened.
+              Remote residents are a small group (6,316 car occupant cases in 11 years), but their crashes look very
+              different.</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig5-title">
+          <figcaption>
+            <h3 id="fig5-title">How car drivers and passengers were hurt, by where they live, 2011–2021</h3>
+            <ul class="legend" id="legend-remote"></ul>
+          </figcaption>
+          <div class="chart-area chart-area-short" id="chart-remote"></div>
+          <p class="fig-note">Source: BITRE (2023b), car drivers and passengers, crash types grouped in KNIME. Each bar
+            adds to 100%.</p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="table-remote" class="table-wrap"></div>
+      </details>
+
+      <div class="scene-bridge">
+        <p>The same data has a separate table for First Nations people. It shows a different picture again.</p>
+      </div>
+
+      <div class="scrolly">
+        <div class="steps">
+          <div class="step" data-chart="fn" data-state='{"focus":"Children aged 0-16"}'>
+            <p class="step-num">1 of 4</p>
+            <p>Among First Nations people hospitalised after a road crash, <strong>19.2%</strong> were <strong>children
+                aged 0–16</strong>. Among non-Indigenous patients, it's 8.1%.</p>
+          </div>
+          <div class="step" data-chart="fn" data-state='{"focus":"Live in a remote area"}'>
+            <p class="step-num">2 of 4</p>
+            <p><strong>25.9%</strong> of First Nations patients <strong>live in a remote area</strong>, against 2.1% of
+              non-Indigenous patients. That's about 12 times the share.</p>
+          </div>
+          <div class="step" data-chart="fn" data-state='{"focus":"Injured as a pedestrian"}'>
+            <p class="step-num">3 of 4</p>
+            <p>First Nations patients are also more often <strong>pedestrians</strong>: 12.1% against 6.8%. Pedestrians
+              are the most badly hurt group from Scene 4.</p>
+          </div>
+          <div class="step" data-chart="fn" data-state='{"focus":null}'>
+            <p class="step-num">4 of 4</p>
+            <p class="caveat">These are shares of <strong>patients</strong>, not rates. The First Nations population is
+              younger: 33.1% are under 15, against 17.9% of non-Indigenous Australians (ABS, 2023). Part of the gap in
+              children reflects that, not only higher risk.</p>
+          </div>
+        </div>
+        <figure class="sticky-figure" aria-labelledby="fig5b-title">
+          <figcaption>
+            <h3 id="fig5b-title">Who is hospitalised: First Nations and non-Indigenous patients, 2011–2021</h3>
+            <ul class="legend" id="legend-fn"></ul>
+          </figcaption>
+          <div class="chart-area chart-area-short" id="chart-fn"></div>
+          <p class="fig-note">Source: BITRE (2023b), First Nations tables, processed in KNIME. Share of each group's
+            patients. Bars start at zero.</p>
+        </figure>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="table-fn" class="table-wrap"></div>
+      </details>
+      <aside class="takeaway">
+        <p class="takeaway-label">So what?</p>
+        <p>One national road safety message cannot fit everyone. Remote, single-vehicle crashes and child and pedestrian
+          injuries in First Nations communities need their own responses.</p>
+      </aside>
+    </section>
+
+    <!-- ===== Conclusion ===== -->
+    <section class="conclusion" data-nav-section id="conclusion" aria-labelledby="end-title">
+      <h2 id="end-title">Beyond the road toll</h2>
+      <p class="section-lead">The death toll tells us how many people we lose. Hospital data tells us who is being hurt,
+        and the picture is changing.</p>
+      <div class="end-grid">
+        <article class="end-card">
+          <p class="end-num">≈35 : 1</p>
+          <h3>Hospital stays to deaths</h3>
+          <p>Hospitalisations have not fallen, and they are far from the 2030 target.</p>
+        </article>
+        <article class="end-card">
+          <p class="end-num">×3.3</p>
+          <h3>Cyclists aged 75+</h3>
+          <p>Older people on bikes and motorbikes are the fastest-growing group of patients.</p>
+        </article>
+        <article class="end-card">
+          <p class="end-num">44%</p>
+          <h3>Cyclist crashes with no collision</h3>
+          <p>Most cyclist injuries involve no car at all.</p>
+        </article>
+        <article class="end-card">
+          <p class="end-num">8.8 days</p>
+          <h3>Average pedestrian stay</h3>
+          <p>The fewest cases, but the longest stays and the most deaths in hospital.</p>
+        </article>
+        <article class="end-card">
+          <p class="end-num">58.5%</p>
+          <h3>Remote car crashes with no collision</h3>
+          <p>Where you live changes the kind of crash that puts you in hospital.</p>
+        </article>
+      </div>
+      <p class="next-up"><strong>Coming next:</strong> rates per 100,000 people using ABS population estimates, so
+        groups of different sizes can be compared fairly.</p>
+    </section>
+
+    <!-- ===== About the data ===== -->
+    <section class="about" id="about" data-nav-section aria-labelledby="about-title">
+      <h2 id="about-title">About the data</h2>
+      <div class="about-grid">
+        <div>
+          <h3>Where it comes from</h3>
+          <p>Hospital records from the AIHW National Hospital Morbidity Database, published by BITRE (2023b). We use
+            <strong>traffic</strong> crashes from 2011 to 2021. Cases with an unknown traffic status are left out, so
+            all totals are conservative.
+          </p>
+          <h3>How we processed it</h3>
+          <p>Every number on this page comes from a KNIME workflow. It filters traffic crashes, groups and joins the
+            tables, and exports the 7 CSV files the charts read. The website only formats and draws them. The one
+            exception is the 2019 → 2020 % change in Scene 3, which still needs to move into KNIME.</p>
+        </div>
+        <div>
+          <h3>Known issues in the data</h3>
+          <ul class="issue-list">
+            <li><strong>Victoria 2012 and NSW 2017:</strong> people treated only in emergency departments stopped being
+              counted (BITRE, 2023a).</li>
+            <li><strong>July 2015:</strong> a coding change raised bed days per case, so bed days before and after are
+              not directly comparable.</li>
+            <li><strong>Deaths in hospital 2020–2021</strong> are incomplete (88 in 2020, 0 in 2021), so Scene 4 stops
+              at 2019.</li>
+            <li><strong>Suppressed values</strong> ("n.p.") in the First Nations tables are treated as missing, not
+              zero.</li>
+            <li><strong>Transfers:</strong> rows with bed days but no new case are counted as 0 cases.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>References</h3>
+      <ol class="references">
+        <li>Australian Bureau of Statistics. (2023). <em>Estimates of Aboriginal and Torres Strait Islander Australians,
+            June 2021</em>. <a
+            href="https://www.abs.gov.au/statistics/people/aboriginal-and-torres-strait-islander-peoples/estimates-aboriginal-and-torres-strait-islander-australians/jun-2021">https://www.abs.gov.au/statistics/people/aboriginal-and-torres-strait-islander-peoples/estimates-aboriginal-and-torres-strait-islander-australians/jun-2021</a>
+        </li>
+        <li>Bostock, M. (2023). <em>D3.js</em> (Version 7.9.0) [Computer software]. <a
+            href="https://d3js.org">https://d3js.org</a></li>
+        <li>Bureau of Infrastructure and Transport Research Economics. (2022). <em>Road trauma Australia 2021
+            statistical summary</em>. <a
+            href="https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf">https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf</a>
+        </li>
+        <li>Bureau of Infrastructure and Transport Research Economics. (2023a). <em>Data dictionary: Hospitalised
+            injuries from road crashes, September 2023</em>. <a
+            href="https://bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf">https://bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf</a>
+        </li>
+        <li>Bureau of Infrastructure and Transport Research Economics. (2023b). <em>Hospitalised injuries from road
+            crashes: National hospitalised injuries 2011 to 2021 (September 2023)</em> [Data set]. <a
+            href="https://www.bitre.gov.au/publications/ongoing/hospitalised-injury">https://www.bitre.gov.au/publications/ongoing/hospitalised-injury</a>
+        </li>
+        <li>Infrastructure and Transport Ministers. (2021). <em>National Road Safety Strategy 2021–30</em>. <a
+            href="https://www.roadsafety.gov.au/nrss">https://www.roadsafety.gov.au/nrss</a></li>
+      </ol>
     </section>
   </main>
 
-  <footer>
-    <p>Source: BITRE, Hospitalised injuries from road crashes (September 2023), processed in KNIME. Charts built with D3.js v7.</p>
+  <footer class="site-footer">
+    <p><strong>Team Libertea</strong> · COS30045 Data Visualisation · Swinburne University of Technology</p>
+    <p>Built with D3.js v7. Data processed in KNIME. GenAI (Claude, Anthropic) helped draft parts of the code; each
+      JavaScript file says where.</p>
+    <button type="button" id="pause-waves" class="pause-btn" aria-pressed="false">Pause background</button>
   </footer>
 </body>
+
 </html>
