@@ -1,45 +1,75 @@
-// data.js - loads the CSV files exported by KNIME and converts text to numbers.
-// AI acknowledgement: first draft generated with Claude (Anthropic); reviewed and edited by the team.
+// data.js - loads the 7 CSV files exported by KNIME and turns text into numbers.
+// AI acknowledgement: drafted with Claude (Anthropic). Prompt summary: "load every KNIME CSV with d3.csv,
+// handle blanks and a missing file". The team checked each column name against the KNIME writers.
 
-const num = (v) => (v === "" || v === undefined ? NaN : +v);
+// Blank cells and suppressed "n.p." values become NaN, so charts can drop them on purpose.
+const num = (v) => (v === undefined || v === "" || v === "n.p." ? NaN : +v);
 
-// d3.csv reads every value as text, so each loader turns the numeric columns into numbers.
+// One loader per file: d3.csv reads every value as text, so numeric columns are converted here.
 const loaders = {
-  hook: () =>
-    d3.csv("data/hook_totals.csv", (d) => ({
-      year: num(d["Calendar year"]),
-      hospitalisations: num(d["Hospitalisations"]),
-      baseline: num(d["Baseline_2018_20"]),
-      target: num(d["Target"]),
-    })),
-  cyclists: () =>
-    d3.csv("data/cyclist_counterparty_by_year.csv", (d) => ({
-      year: num(d["Calendar year"]),
-      group: d["Counterparty group"],
-      hospitalisations: num(d["Hospitalisations"]),
-      share: num(d["Share_pct"]),
-    })),
-  roadUsers: () =>
-    d3.csv("data/road_user_by_year.csv", (d) => ({
-      year: num(d["Calendar year"]),
-      group: d["Road user group"],
-      hospitalisations: num(d["Hospitalisations"]),
-    })),
+  hook: () => d3.csv("data/hook_totals.csv", (d) => ({
+    year: num(d["Calendar year"]),
+    hospitalisations: num(d["Hospitalisations"]),
+    baseline: num(d["Baseline_2018_20"]),
+    target: num(d["Target"]),
+  })),
+  ageRoadUser: () => d3.csv("data/age_roaduser_by_year.csv", (d) => ({
+    year: num(d["Calendar year"]),
+    group: d["Road user group"],
+    age: d["Age group"],
+    hospitalisations: num(d["Hospitalisations"]),
+    index: num(d["Index_2011"]),
+  })),
+  cyclists: () => d3.csv("data/cyclist_counterparty_by_year.csv", (d) => ({
+    year: num(d["Calendar year"]),
+    group: d["Counterparty group"],
+    hospitalisations: num(d["Hospitalisations"]),
+    share: num(d["Share_pct"]),
+  })),
+  roadUsers: () => d3.csv("data/road_user_by_year.csv", (d) => ({
+    year: num(d["Calendar year"]),
+    group: d["Road user group"],
+    hospitalisations: num(d["Hospitalisations"]),
+  })),
+  severity: () => d3.csv("data/roaduser_severity.csv", (d) => ({
+    roadUser: d.road_user,
+    cases: num(d.cases),
+    bedDays: num(d.bed_days),
+    died: num(d.died),
+    bedPerCase: num(d.bed_per_case),
+    diedPer1000: num(d.died_per_1000),
+    share: num(d.share_of_cases),
+  })),
+  remoteness: () => d3.csv("data/remoteness_crash_type.csv", (d) => ({
+    area: d.remoteness,
+    crashType: d.crash_type,
+    cases: num(d.cases),
+    share: num(d.share),
+  })),
+  firstNations: () => d3.csv("data/first_nations_profile.csv", (d) => ({
+    indicator: d.indicator,
+    firstNations: num(d.first_nations_share),
+    nonIndigenous: num(d.non_indigenous_share),
+  })),
 };
+
+// Rows whose main number is missing are dropped and counted, so a bad export is visible in the console.
+const keyColumn = { hook: "hospitalisations", ageRoadUser: "hospitalisations", cyclists: "share", roadUsers: "hospitalisations",
+  severity: "cases", remoteness: "share", firstNations: "firstNations" };
 
 // Loads every file at once. A file that fails comes back as an empty array, so one bad file
 // shows a message on its own chart instead of breaking the whole page.
 export async function loadAll() {
-  const entries = await Promise.all(
-    Object.entries(loaders).map(async ([name, load]) => {
-      try {
-        const rows = await load();
-        return [name, rows.filter((r) => !Number.isNaN(r.year))];
-      } catch (err) {
-        console.error(`Could not load ${name}:`, err);
-        return [name, []];
-      }
-    })
-  );
+  const entries = await Promise.all(Object.entries(loaders).map(async ([name, load]) => {
+    try {
+      const rows = await load();
+      const clean = rows.filter((r) => !Number.isNaN(r[keyColumn[name]]));
+      if (clean.length < rows.length) console.warn(`${name}: dropped ${rows.length - clean.length} rows with missing values`);
+      return [name, clean];
+    } catch (err) {
+      console.error(`Could not load ${name}:`, err);
+      return [name, []];
+    }
+  }));
   return Object.fromEntries(entries);
 }

@@ -1,0 +1,13 @@
+"remoteness","crash_type","cases","share"
+"Major Cities","Hit a fixed object",26293,21.8
+"Major Cities","Hit another car or van",75921,62.9
+"Major Cities","No collision (rollover, run-off)",10815,9
+"Major Cities","Other",7727,6.4
+"Regional","Hit a fixed object",15686,27.1
+"Regional","Hit another car or van",22867,39.5
+"Regional","No collision (rollover, run-off)",14996,25.9
+"Regional","Other",4333,7.5
+"Remote","Hit a fixed object",1250,19.8
+"Remote","Hit another car or van",975,15.4
+"Remote","No collision (rollover, run-off)",3693,58.5
+"Remote","Other",398,6.3
