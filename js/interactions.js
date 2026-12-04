@@ -25,10 +25,19 @@ export function showTooltip(event, html) {
   tipSource = event.clientX === undefined ? "keyboard" : "mouse";
   const x = event.clientX ?? box.right;
   const y = event.clientY ?? box.top;
-  const flip = x > window.innerWidth - 300; // keep the box on screen near the right edge
-  tooltip.html(html).classed("visible", true)
-    .style("left", `${flip ? x - 290 : x + 14}px`)
-    .style("top", `${y - 12}px`);
+  // Measure the real box (from the corner, so its width isn't squeezed), then keep it fully on screen:
+  // beside the point if there is room, otherwise above it (narrow phones), never past an edge.
+  const node = tooltip.html(html).classed("visible", true).style("left", "0px").style("top", "0px").node();
+  const { width: w, height: h } = node.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight; // visible area
+  const pad = 8, gap = 14;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  let left, top;
+  if (x + gap + w <= vw - pad) { left = x + gap; top = y - 12; }
+  else if (x - gap - w >= pad) { left = x - gap - w; top = y - 12; }
+  else { left = x - w / 2; top = y - h - gap >= pad ? y - h - gap : y + gap; }
+  tooltip.style("left", `${clamp(left, pad, vw - w - pad)}px`)
+    .style("top", `${clamp(top, pad, vh - h - pad)}px`);
 }
 export function hideTooltip() { tooltip.classed("visible", false); tipSource = null; }
 
