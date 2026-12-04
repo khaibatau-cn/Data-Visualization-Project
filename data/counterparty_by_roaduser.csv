@@ -1,0 +1,23 @@
+"road_user","counterparty","hospitalisations","road_user_total","share"
+"Car occupant","Car or van",102580,197140,52
+"Car occupant","Fixed object",44232,197140,22.4
+"Car occupant","No collision",31302,197140,15.9
+"Car occupant","Other vehicle, person or animal",2429,197140,1.2
+"Car occupant","Truck or bus",7886,197140,4
+"Car occupant","Unknown or unspecified",8711,197140,4.4
+"Motorcyclist","Car or van",23724,92322,25.7
+"Motorcyclist","Fixed object",8676,92322,9.4
+"Motorcyclist","No collision",37934,92322,41.1
+"Motorcyclist","Other vehicle, person or animal",4159,92322,4.5
+"Motorcyclist","Truck or bus",919,92322,1
+"Motorcyclist","Unknown or unspecified",16910,92322,18.3
+"Pedal cyclist","Car or van",16124,75362,21.4
+"Pedal cyclist","Fixed object",4207,75362,5.6
+"Pedal cyclist","No collision",33421,75362,44.3
+"Pedal cyclist","Other vehicle, person or animal",4714,75362,6.3
+"Pedal cyclist","Truck or bus",626,75362,0.8
+"Pedal cyclist","Unknown or unspecified",16270,75362,21.6
+"Pedestrian","Car or van",25056,28532,87.8
+"Pedestrian","Other vehicle, person or animal",1486,28532,5.2
+"Pedestrian","Truck or bus",1185,28532,4.2
+"Pedestrian","Unknown or unspecified",805,28532,2.8

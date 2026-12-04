@@ -1,0 +1,6 @@
+"road_user","cases","bed_days","died","bed_per_case","died_per_1000"
+"Car driver",53808,259724,270,4.83,5
+"Car passenger",20535,103372,135,5.03,6.6
+"Motorcyclist",34932,211659,120,6.06,3.4
+"Pedal cyclist",28287,86081,46,3.04,1.6
+"Pedestrian",11065,117972,234,10.66,21.1
