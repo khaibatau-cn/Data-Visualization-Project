@@ -4,19 +4,12 @@
 import { COLORS, MARGIN, NARROW, PLURAL, fmtInt, fmtChange } from "../constants.js";
 import { addTooltip, showEmpty, createSvg, setShared } from "../interactions.js";
 
+// data: one row per road user group from road_user_change_2019_2020.csv (the % change is computed in KNIME, D6).
 export function changeBars(data, from = 2019, to = 2020) {
   return {
     draw(el, width, height) {
-      // TODO (Stand-Up 3 task): move this % change into KNIME, so all derived numbers come from the workflow.
-      const lookup = d3.index(data, (d) => d.year, (d) => d.group);
-      const before = lookup.get(from);
-      const after = lookup.get(to);
-      if (!before || !after) return showEmpty(el, `No data for ${from} or ${to}.`);
-      const rows = [...before.keys()].filter((g) => after.has(g)).map((g) => {
-        const a = before.get(g).hospitalisations;
-        const b = after.get(g).hospitalisations;
-        return { group: g, from: a, to: b, change: ((b - a) / a) * 100 };
-      }).sort((p, q) => q.change - p.change);
+      if (!data.length) return showEmpty(el, `No data for ${from} or ${to}.`);
+      const rows = [...data].sort((p, q) => q.change - p.change); // biggest rise at the top
 
       const narrow = width < NARROW;
       const left = narrow ? 128 : 160; // room for the road user names

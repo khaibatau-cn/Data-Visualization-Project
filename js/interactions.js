@@ -66,6 +66,7 @@ export function mountChart(selector, chart, initial = {}) {
   new ResizeObserver(([entry]) => {
     const w = Math.round(entry.contentRect.width);
     const h = Math.round(entry.contentRect.height);
+    if (!w || !h) return; // the panel is hidden (another question's tab is open): keep the last drawing
     if (Math.abs(w - size[0]) > 4 || Math.abs(h - size[1]) > 4) { size = [w, h]; redraw(); }
   }).observe(el);
   return {

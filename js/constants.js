@@ -5,11 +5,13 @@
 // Pink = the group the story is about, blue = second focus, orange = third, greys = context.
 // a11y: pink, blue and orange stay apart for the common colour-blind types, and every chart also
 // uses labels, shapes or patterns, so colour is never the only cue.
+// a11y: pink, blue, orange and grey have at least 3:1 contrast on white (WCAG 1.4.11); the light greys only fill
+// "other" context marks, which always carry a text label.
 export const COLORS = {
   accent: "#C2185B",
   second: "#2F5DA8",
-  third: "#D98A1F",
-  grey: "#9A94A0",
+  third: "#C97C12",
+  grey: "#8A8490",
   greyLight: "#CFCAD2",
   greyPale: "#E4E0E7",
   ink: "#3D1A2E",
@@ -22,6 +24,22 @@ export const COUNTERPARTY_ORDER = ["Non-collision", "Car or van", "Other or unsp
 export const CRASH_TYPES = ["Hit another car or van", "No collision (rollover, run-off)", "Hit a fixed object", "Other"];
 export const REMOTENESS = ["Major Cities", "Regional", "Remote"];
 export const SEVERITY_ORDER = ["Car driver", "Car passenger", "Motorcyclist", "Pedal cyclist", "Pedestrian"];
+export const ROAD_USERS = ["Car occupant", "Motorcyclist", "Pedal cyclist", "Pedestrian", "Other"];
+
+// What each road user collided with (Chapter 3). Same colour meaning as the cyclist chart:
+// blue = another vehicle, pink = no collision, orange = fixed object, hatch = unknown.
+export const CRASH_PARTNERS = ["Car or van", "Truck or bus", "No collision", "Fixed object", "Other vehicle, person or animal", "Unknown or unspecified"];
+
+// Remoteness areas (Chapters 4-5): a11y: each area has its own colour AND marker shape AND a written name.
+export const AREA_STYLE = {
+  "Major Cities": { color: "#2F5DA8", symbol: d3.symbolCircle, short: "Cities" },
+  Regional: { color: "#C97C12", symbol: d3.symbolSquare, short: "Regional" },
+  Remote: { color: "#C2185B", symbol: d3.symbolTriangle, short: "Remote" },
+};
+
+// Road deaths are not in the BITRE hospital data, so this one number is typed in with its source:
+// BITRE (2022) Road trauma Australia 2021 statistical summary.
+export const ROAD_DEATHS_2021 = 1123;
 
 // Scene 4 splits car occupants into drivers and passengers, so the linked highlight maps both to one group.
 export const SEVERITY_GROUP = {
@@ -40,6 +58,8 @@ export const PLURAL = {
   Pedestrian: "Pedestrians",
   Other: "Other road users",
 };
+// Short names for the axis on phones, so the names never push the bars off screen.
+export const SHORT = { "All road users": "Everyone", "Car occupant": "In cars", Motorcyclist: "Motorbikes", "Pedal cyclist": "Cyclists", Pedestrian: "Pedestrians" };
 
 // Known data issues drawn on the time-series charts (BITRE data dictionary, September 2023).
 export const SERIES_NOTES = [
