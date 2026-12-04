@@ -25,19 +25,30 @@ export function showTooltip(event, html) {
   tipSource = event.clientX === undefined ? "keyboard" : "mouse";
   const x = event.clientX ?? box.right;
   const y = event.clientY ?? box.top;
-  // Measure the real box (from the corner, so its width isn't squeezed), then keep it fully on screen:
-  // beside the point if there is room, otherwise above it (narrow phones), never past an edge.
+  // Measure the real box (from the corner, so its width isn't squeezed).
   const node = tooltip.html(html).classed("visible", true).style("left", "0px").style("top", "0px").node();
   const { width: w, height: h } = node.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight; // visible area
-  const pad = 8, gap = 14;
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  // The part of the page the reader can see right now (visualViewport also covers phone zoom and toolbars).
+  const vv = window.visualViewport;
+  const x0 = vv ? vv.offsetLeft : 0, y0 = vv ? vv.offsetTop : 0;
+  const x1 = x0 + (vv ? vv.width : document.documentElement.clientWidth);
+  const y1 = y0 + (vv ? vv.height : document.documentElement.clientHeight);
+  const touch = matchMedia("(hover: none)").matches || x1 - x0 < 600;
+  const pad = 8, gap = touch ? 3 : 10; // phones: almost touching the point, so it is clear which value it shows
   let left, top;
-  if (x + gap + w <= vw - pad) { left = x + gap; top = y - 12; }
-  else if (x - gap - w >= pad) { left = x - gap - w; top = y - 12; }
-  else { left = x - w / 2; top = y - h - gap >= pad ? y - h - gap : y + gap; }
-  tooltip.style("left", `${clamp(left, pad, vw - w - pad)}px`)
-    .style("top", `${clamp(top, pad, vh - h - pad)}px`);
+  if (touch) {
+    // Phones: the finger covers the point, so sit just above it (below if no room), centred on it.
+    left = x - w / 2;
+    top = y - h - gap >= y0 + pad ? y - h - gap : y + gap;
+  } else {
+    // Mouse: beside the pointer, on whichever side has room. The cursor arrow fills part of the gap on
+    // the right, so the left gap is smaller to look the same distance.
+    left = x + gap + w <= x1 - pad ? x + gap : x - 4 - w;
+    top = y - h / 2;
+  }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  tooltip.style("left", `${clamp(left, x0 + pad, x1 - w - pad)}px`)
+    .style("top", `${clamp(top, y0 + pad, y1 - h - pad)}px`);
 }
 export function hideTooltip() { tooltip.classed("visible", false); tipSource = null; }
 
