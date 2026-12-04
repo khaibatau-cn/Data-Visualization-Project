@@ -47,7 +47,7 @@ export function remotenessBars(data) {
         .filter((d) => x(d[1]) - x(d[0]) > (narrow ? 44 : 52))
         .attr("class", "segment-label").attr("data-key", (d) => d.key)
         .attr("x", (d) => (x(d[0]) + x(d[1])) / 2).attr("y", (d) => y(d.data[0]) + y.bandwidth() / 2 + 6).attr("text-anchor", "middle")
-        .attr("fill", (d) => (d.key === "Other" ? COLORS.ink : "#fff")).text((d) => `${x(d[1]) - x(d[0]) > 70 ? fmt1(d[1] - d[0]) : Math.round(d[1] - d[0])}%`); // 1 decimal when it fits, to match the story text
+        .attr("fill", (d) => (d.key === "Other" || d.key === "Hit a fixed object" ? COLORS.ink : "#fff")).text((d) => `${x(d[1]) - x(d[0]) > 70 ? fmt1(d[1] - d[0]) : Math.round(d[1] - d[0])}%`); // 1 decimal when it fits, to match the story text
     },
     apply(el, state) {
       const f = state.focus;
