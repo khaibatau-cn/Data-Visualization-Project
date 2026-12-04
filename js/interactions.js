@@ -29,7 +29,8 @@ export function showTooltip(event, html) {
   // beside the point if there is room, otherwise above it (narrow phones), never past an edge.
   const node = tooltip.html(html).classed("visible", true).style("left", "0px").style("top", "0px").node();
   const { width: w, height: h } = node.getBoundingClientRect();
-  const vw = window.innerWidth, vh = window.innerHeight, pad = 8, gap = 14;
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight; // visible area
+  const pad = 8, gap = 14;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
   let left, top;
   if (x + gap + w <= vw - pad) { left = x + gap; top = y - 12; }
