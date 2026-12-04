@@ -275,7 +275,7 @@ th { position: sticky; top: 0; background: var(--accent-soft); }
 .mark:focus { outline: none; stroke: var(--ink) !important; stroke-width: 3px !important; }
 
 .tooltip {
-  position: absolute; z-index: 40; pointer-events: none;
+  position: fixed; z-index: 40; pointer-events: none;
   background: var(--ink); color: #fff; font-size: 16px; line-height: 1.4;
   padding: 10px 14px; border-radius: 10px; max-width: 290px;
   opacity: 0; transition: opacity 0.15s; box-shadow: var(--shadow);

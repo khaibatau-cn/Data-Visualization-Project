@@ -18,20 +18,51 @@ export function setShared(patch) {
 const tooltip = d3.select("body").append("div").attr("class", "tooltip").attr("role", "status");
 
 // Shows the tooltip next to the mouse, or next to the mark when it was reached by keyboard.
+// Viewport (fixed) coordinates, because the chart figure is sticky and does not scroll with the page.
+let tipSource = null; // "mouse" or "keyboard"
 export function showTooltip(event, html) {
   const box = event.currentTarget.getBoundingClientRect();
+  tipSource = event.clientX === undefined ? "keyboard" : "mouse";
   const x = event.clientX ?? box.right;
   const y = event.clientY ?? box.top;
   const flip = x > window.innerWidth - 300; // keep the box on screen near the right edge
   tooltip.html(html).classed("visible", true)
-    .style("left", `${(flip ? x - 290 : x + 14) + window.scrollX}px`)
-    .style("top", `${y - 12 + window.scrollY}px`);
+    .style("left", `${flip ? x - 290 : x + 14}px`)
+    .style("top", `${y - 12}px`);
 }
-export function hideTooltip() { tooltip.classed("visible", false); }
+export function hideTooltip() { tooltip.classed("visible", false); tipSource = null; }
+
+// Scrolling moves the story under a still mouse (steps can even switch the tab), so after each scroll
+// re-check what is under the pointer: update the tooltip for that mark, or hide it.
+const pointer = { x: 0, y: 0, mouse: false };
+window.addEventListener("pointermove", (e) => {
+  Object.assign(pointer, { x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse" }); // not touch: no tips while swiping
+}, { passive: true });
+function recheckTooltip() {
+  if (tipSource === "keyboard") {
+    const el = document.activeElement;
+    if (el?.classList.contains("has-tip") && el.getBoundingClientRect().width) el.dispatchEvent(new FocusEvent("focus"));
+    else hideTooltip();
+    return;
+  }
+  if (!pointer.mouse) return;
+  const mark = document.elementFromPoint(pointer.x, pointer.y)?.closest(".has-tip");
+  if (mark) mark.dispatchEvent(new MouseEvent("mousemove", { clientX: pointer.x, clientY: pointer.y }));
+  else if (tipSource) hideTooltip();
+}
+let scrollQueued = false, settleTimer;
+window.addEventListener("scroll", () => {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(recheckTooltip, 600); // once more after a step's tab switch and transition finish
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => { scrollQueued = false; recheckTooltip(); });
+}, { passive: true });
 
 // a11y: data marks get the same text by mouse, keyboard (Tab) and screen reader.
 export function addTooltip(selection, labelFn, focusable = true) {
-  selection.on("mousemove", (event, d) => showTooltip(event, labelFn(d))).on("mouseleave", hideTooltip);
+  selection.classed("has-tip", true)
+    .on("mousemove", (event, d) => showTooltip(event, labelFn(d))).on("mouseleave", hideTooltip);
   if (focusable) {
     selection.attr("tabindex", 0).attr("role", "img").attr("aria-label", (d) => labelFn(d).replace(/<[^>]+>/g, " "))
       .on("focus", (event, d) => showTooltip(event, labelFn(d))).on("blur", hideTooltip);
