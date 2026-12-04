@@ -1,0 +1,19 @@
+"remoteness","road_user","hospitalisations","person_years","rate_100k","share"
+"Major Cities","All road users",130282,90663480,143.7,100
+"Major Cities","Car occupant",59974,90663480,66.2,46
+"Major Cities","Motorcyclist",27408,90663480,30.2,21
+"Major Cities","Other",4578,90663480,5,3.5
+"Major Cities","Pedal cyclist",29022,90663480,32,22.3
+"Major Cities","Pedestrian",9300,90663480,10.3,7.1
+"Regional","All road users",55753,33117076,168.4,100
+"Regional","Car occupant",28737,33117076,86.8,51.5
+"Regional","Motorcyclist",14144,33117076,42.7,25.4
+"Regional","Other",3063,33117076,9.2,5.5
+"Regional","Pedal cyclist",7443,33117076,22.5,13.3
+"Regional","Pedestrian",2366,33117076,7.1,4.2
+"Remote","All road users",5639,2463874,228.9,100
+"Remote","Car occupant",3071,2463874,124.6,54.5
+"Remote","Motorcyclist",1397,2463874,56.7,24.8
+"Remote","Other",333,2463874,13.5,5.9
+"Remote","Pedal cyclist",456,2463874,18.5,8.1
+"Remote","Pedestrian",382,2463874,15.5,6.8
